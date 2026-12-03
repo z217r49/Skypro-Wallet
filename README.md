@@ -1,16 +1,100 @@
-# React + Vite
+# Skypro.Wallet
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Трекер расходов. Учебный проект: можно записывать траты и смотреть анализ по категориям.
 
-Currently, two official plugins are available:
+Пока это только вёрстка и маршруты, без реального API. Данные записаны прямо в страницах.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Стек
 
-## React Compiler
+- React + Vite
+- React Router (маршруты)
+- styled-components (стили)
+- ESLint
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Как запустить
 
-## Expanding the ESLint configuration
+```
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Проект откроется на `http://localhost:5173`.
+
+
+## Вход
+
+API ещё нет, поэтому вход временный: **admin / admin**.
+
+Флаг хранится в `localStorage` (`src/utils/auth.js`). Роуты `/expenses` и `/analytics`
+закрыты компонентом `ProtectedRoute`. Кнопка «Выйти» в шапке чистит флаг и ведёт на `/login`.
+
+Когда появится реальный бэкенд — `utils/auth.js` и `ProtectedRoute` удаляем.
+
+## Страницы
+
+| Путь         | Что там                                              |
+|--------------|------------------------------------------------------|
+| `/`          | редирект на `/login`                                 |
+| `/login`     | вход                                                 |
+| `/register`  | регистрация                                          |
+| `/expenses`  | «Мои расходы»: таблица трат + форма нового расхода   |
+| `/analytics` | «Анализ расходов»: календарь периода + диаграмма     |
+| `*`          | страница 404                                         |
+
+## Структура
+
+```
+src/
+├── main.jsx              — точка входа
+├── App.jsx               — GlobalStyle + роуты
+├── globalStyles.js       — сброс стилей, шрифт, .container
+├── utils/auth.js         — временный вход (localStorage)
+├── routes/AppRoutes.jsx  — все маршруты
+├── pages/                — страницы (каждая со своим .styled.js)
+└── components/           — переиспользуемые компоненты
+```
+
+Каждый компонент лежит в своей папке: `Component.jsx` + `Component.styled.js`.
+В каждом файле сверху комментарий — что это за файл, и над каждым styled-блоком — что он стилизует.
+
+## Основные компоненты
+
+- `Logo` — логотип, ведёт на `/expenses`
+- `Header` — шапка с навигацией и кнопкой «Выйти»
+- `Button`, `Input` — базовые элементы формы
+- `AuthLayout`, `Login`, `Register` — экраны входа и регистрации
+- `ExpensesTable` — таблица расходов
+- `NewExpenseForm` — форма добавления расхода (категории — чипы с иконками)
+- `PeriodCalendar` — календарь выбора периода
+- `ExpensesChart` — столбчатая диаграмма по категориям
+
+## Пара моментов по вёрстке
+
+- Контейнер `.container`: max-width 1440px, padding `0 80px` (на узких экранах меньше).
+- Карточки: белые, радиус 30px, тень `0 20px 67px -12px rgba(0,0,0,0.13)`.
+- Акцентный цвет — `#7334EA`, серый текст — `#999999`, ошибка — `#F25050`.
+- Поля ввода: высота 39px, радиус 8px, рамка `0.5px solid #999999`.
+- У полей входа/регистрации три состояния: пусто (белый), верно (`#F1EBFD` + фиолетовая
+  рамка), неверно (розовый фон + красная рамка и звёздочка `*`).
+- В календаре видно июль целиком и две строки августа, остальное — скролл.
+- Карточки на `/analytics` одной высоты (`align-items: stretch`).
+
+## Что уже есть
+
+- Все маршруты и вёрстка по макету.
+- Валидация на входе и регистрации (имя ≥ 2 символов, email по regex, пароль ≥ 6).
+- Моковые данные: 17 расходов на `/expenses`, данные для диаграммы на `/analytics`.
+
+## Чего пока нет
+
+- API и настоящей авторизации.
+- Добавление и удаление расходов не работают — `handleSubmit` только отменяет перезагрузку.
+- Отдельных мобильных экранов («Новый расход», «Выбор периода») нет, на узком экране
+  колонки просто встают друг под друга.
+
+## Планы
+
+1. Подключить API.
+2. Сделать реальный вход/регистрацию и защиту роутов по токену.
+3. Добавить/удалять расходы через API.
+4. Протестить сайт.
