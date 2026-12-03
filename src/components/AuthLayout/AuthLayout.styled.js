@@ -6,6 +6,10 @@ export const SWrapper = styled.div`
     width: 100%;
     min-height: 100vh;
     background-color: #f4f5f6;
+
+    @media screen and (max-width: 375px) {
+        background-color: #ffffff;
+    }
 `;
 
 // Центрирование карточки по вертикали и горизонтали
@@ -17,6 +21,10 @@ export const SCentered = styled.div`
     min-height: 100vh;
     padding: 16px;
     box-sizing: border-box;
+
+    @media screen and (max-width: 375px) {
+        padding: 0px;
+    }
 `;
 
 // Белая карточка с мягкой тенью
@@ -33,7 +41,8 @@ export const SCard = styled.div`
     box-sizing: border-box;
 
     @media screen and (max-width: 375px) {
-        padding: 24px 20px;
+        padding: 24px 16px;
+        box-shadow: none;
     }
 `;
 

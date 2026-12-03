@@ -10,7 +10,7 @@ export const SButton = styled.button`
     height: 39px;
     padding: 0 16px;
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     font-family: inherit;
     font-size: 12px;
     font-weight: 600;
