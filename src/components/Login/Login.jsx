@@ -45,7 +45,7 @@ export default function Login() {
     }
 
     return (
-        <AuthLayout title="Вход">
+        <AuthLayout title="Вход" withHeader>
             <SForm onSubmit={handleSubmit} noValidate>
                 <Input
                     type="text"
@@ -67,7 +67,7 @@ export default function Login() {
                 />
                 {error && (
                     <SError>
-                        Упс! Введенные вами данные некорректны. Введите данные корректно и
+                        Упс! Введенные вами данные некорректны.<br />Введите данные корректно и
                         повторите попытку.
                     </SError>
                 )}

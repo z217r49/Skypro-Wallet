@@ -65,7 +65,7 @@ export default function Register() {
     }
 
     return (
-        <AuthLayout title="Регистрация">
+        <AuthLayout styled= {{ paddingTop: '102px' }} title="Регистрация" withHeader>
             <SForm onSubmit={handleSubmit} noValidate>
                 <Input
                     type="text"
@@ -96,7 +96,7 @@ export default function Register() {
                 />
                 {error && (
                     <SError>
-                        Упс! Введенные вами данные некорректны. Введите данные корректно и
+                        Упс! Введенные вами данные некорректны.<br />Введите данные корректно и
                         повторите попытку.
                     </SError>
                 )}

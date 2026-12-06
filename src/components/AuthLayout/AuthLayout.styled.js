@@ -4,7 +4,6 @@ import styled from "styled-components";
 // Фон экрана входа/регистрации
 export const SWrapper = styled.div`
     width: 100%;
-    min-height: 100vh;
     background-color: #f4f5f6;
 
     @media screen and (max-width: 375px) {
@@ -12,18 +11,22 @@ export const SWrapper = styled.div`
     }
 `;
 
-// Центрирование карточки по вертикали и горизонтали
+// Центрирование карточки по вертикали и горизонтали.
+// Если сверху есть шапка (64px), её высоту вычитаем — иначе появляется прокрутка.
 export const SCentered = styled.div`
     display: flex;
-    align-items: center;
+    /* align-items: center; */
     justify-content: center;
     width: 100%;
-    min-height: 100vh;
+    min-height: ${({ $withHeader }) => ($withHeader ? "calc(100vh - 64px)" : "100vh")};
     padding: 16px;
     box-sizing: border-box;
 
     @media screen and (max-width: 375px) {
-        padding: 0px;
+        /* padding: 0px; */
+        padding-top: 127px;
+        padding-left: 0px;
+        padding-right: 0px;
     }
 `;
 

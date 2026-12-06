@@ -8,6 +8,10 @@ export const SHeader = styled.header`
     top: 0;
     z-index: 10;
     background-color: #ffffff;
+
+        @media screen and (max-width: 375px) {
+        background-color: #F4F5F6;
+    }
 `;
 
 // Строка шапки: логотип — навигация — выход
@@ -17,10 +21,10 @@ export const SInner = styled.div`
     gap: 16px;
     height: 64px;
 
-    @media screen and (max-width: 600px) {
+    /* @media screen and (max-width: 600px) {
         height: 56px;
         gap: 8px;
-    }
+    } */
 `;
 
 // Навигация по разделам, по центру
@@ -30,8 +34,8 @@ export const SNav = styled.nav`
     gap: 48px;
     margin: 0 auto;
 
-    @media screen and (max-width: 600px) {
-        gap: 12px;
+    @media screen and (max-width: 375px) {
+        display: none;
     }
 `;
 
@@ -73,7 +77,7 @@ export const SLogout = styled.button`
         color: #7334ea;
     }
 
-    @media screen and (max-width: 600px) {
-        font-size: 11px;
+    @media screen and (max-width: 375px) {
+        display: none;
     }
 `;
