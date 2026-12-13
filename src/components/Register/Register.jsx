@@ -1,10 +1,11 @@
-// Форма регистрации. ВРЕМЕННО: без API, только проверка формата полей.
+// Форма регистрации: проверка полей и создание пользователя через API.
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
 import AuthLayout from "../AuthLayout/AuthLayout";
 import Input from "../Input/Input";
 import Button from "../Button/Button";
+import { useAuth } from "../../hooks/useAuth";
 import { SForm, SError, SFooter, SFooterLink } from "./Register.styled";
 
 // Правила проверки полей
@@ -29,9 +30,18 @@ function getSubmitStatus(field, value) {
 
 export default function Register() {
     const navigate = useNavigate();
+    const { register, token } = useAuth();
+
     const [form, setForm] = useState({ name: "", email: "", password: "" });
     const [status, setStatus] = useState(INITIAL_STATUS);
-    const [error, setError] = useState(false);
+    const [error, setError] = useState("");
+    const [invalid, setInvalid] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+
+    // Уже вошедшего пользователя регистрация не нужна
+    if (token) {
+        return <Navigate to="/expenses" replace />;
+    }
 
     // Живая проверка формата при вводе
     function handleChange(event) {
@@ -39,11 +49,11 @@ export default function Register() {
 
         setForm((prev) => ({ ...prev, [name]: value }));
         setStatus((prev) => ({ ...prev, [name]: getStatus(name, value) }));
-        setError(false);
+        setError("");
+        setInvalid(false);
     }
 
-    // Проверка всех полей при отправке
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
         const nextStatus = {
@@ -53,19 +63,39 @@ export default function Register() {
         };
 
         setStatus(nextStatus);
+        setError("");
+        setInvalid(false);
 
         const isValid = Object.values(nextStatus).every((value) => value === "valid");
-        if (isValid) {
-            // API пока нет — переход на вход
-            navigate("/login");
+        if (!isValid) {
+            setInvalid(true);
             return;
         }
 
-        setError(true);
+        setSubmitting(true);
+
+        try {
+            // API ждёт login — в проекте это email
+            await register({
+                name: form.name.trim(),
+                login: form.email.trim(),
+                password: form.password,
+            });
+            navigate("/expenses", { replace: true });
+        } catch (requestError) {
+            // 400 — логин уже занят
+            if (requestError.status === 400) {
+                setStatus((prev) => ({ ...prev, email: "invalid" }));
+            }
+            setError(requestError.message);
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     return (
-        <AuthLayout styled= {{ paddingTop: '102px' }} title="Регистрация" withHeader>
+        // Заголовок «Регистрация» по макету — на 102px ниже шапки
+        <AuthLayout title="Регистрация" withHeader titleOffset={102}>
             <SForm onSubmit={handleSubmit} noValidate>
                 <Input
                     type="text"
@@ -75,6 +105,7 @@ export default function Register() {
                     status={status.name}
                     value={form.name}
                     onChange={handleChange}
+                    disabled={submitting}
                 />
                 <Input
                     type="email"
@@ -84,6 +115,7 @@ export default function Register() {
                     status={status.email}
                     value={form.email}
                     onChange={handleChange}
+                    disabled={submitting}
                 />
                 <Input
                     type="password"
@@ -93,15 +125,17 @@ export default function Register() {
                     status={status.password}
                     value={form.password}
                     onChange={handleChange}
+                    disabled={submitting}
                 />
-                {error && (
+                {invalid && (
                     <SError>
                         Упс! Введенные вами данные некорректны.<br />Введите данные корректно и
                         повторите попытку.
                     </SError>
                 )}
-                <Button type="submit" disabled={error}>
-                    Зарегистрироваться
+                {!invalid && error && <SError>{error}</SError>}
+                <Button type="submit" disabled={submitting || invalid}>
+                    {submitting ? "Создаём аккаунт…" : "Зарегистрироваться"}
                 </Button>
             </SForm>
             <SFooter>

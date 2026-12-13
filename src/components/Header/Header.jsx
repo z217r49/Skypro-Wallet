@@ -1,18 +1,10 @@
 // Шапка приложения: логотип, навигация и кнопка «Выйти».
-import { useNavigate } from "react-router-dom";
-
+import { useAuth } from "../../hooks/useAuth";
 import Logo from "../Logo/Logo";
-import { signOut } from "../../utils/auth";
 import { SHeader, SInner, SNav, SNavLink, SLogout } from "./Header.styled";
 
 export default function Header() {
-    const navigate = useNavigate();
-
-    // ВРЕМЕННО: выход без API — чистим флаг и уходим на вход
-    function handleLogout() {
-        signOut();
-        navigate("/login");
-    }
+    const { logout } = useAuth();
 
     return (
         <SHeader>
@@ -24,7 +16,7 @@ export default function Header() {
                     <SNavLink to="/analytics">Анализ расходов</SNavLink>
                 </SNav>
 
-                <SLogout type="button" onClick={handleLogout}>
+                <SLogout type="button" onClick={logout}>
                     Выйти
                 </SLogout>
             </SInner>

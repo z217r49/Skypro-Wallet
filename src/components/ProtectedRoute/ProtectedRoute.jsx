@@ -1,12 +1,14 @@
-// ВРЕМЕННО: пропускает дальше только после входа admin/admin.
-// При подключении API заменить проверкой токена/сессии.
-import { Navigate } from "react-router-dom";
+// Закрытые экраны доступны только с токеном авторизации.
+import { Navigate, useLocation } from "react-router-dom";
 
-import { isAuthorized } from "../../utils/auth";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function ProtectedRoute({ children }) {
-    if (!isAuthorized()) {
-        return <Navigate to="/login" replace />;
+    const { token } = useAuth();
+    const location = useLocation();
+
+    if (!token) {
+        return <Navigate to="/login" replace state={{ from: location.pathname }} />;
     }
 
     return children;

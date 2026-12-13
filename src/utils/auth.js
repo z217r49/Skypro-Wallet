@@ -1,33 +1,53 @@
-// ВРЕМЕННАЯ авторизация для проверки вёрстки (Pixel Perfect Pro).
-// При подключении реального API этот файл удаляется целиком.
+// Хранение сессии: Bearer-токен и краткие данные пользователя в localStorage.
+// Пароль не сохраняется.
+const TOKEN_KEY = "skypro-wallet-token";
+const USER_KEY = "skypro-wallet-user";
 
-const AUTH_KEY = "skypro-wallet-auth";
-
-// Тестовые учётные данные
-export const TEMP_CREDENTIALS = {
-    login: "admin",
-    password: "admin",
-};
-
-// Выполнен ли вход
-export function isAuthorized() {
-    return localStorage.getItem(AUTH_KEY) === "true";
-}
-
-// Проверка логина и пароля; при успехе запоминаем вход
-export function signIn(login, password) {
-    const isValid =
-        login.trim() === TEMP_CREDENTIALS.login &&
-        password === TEMP_CREDENTIALS.password;
-
-    if (isValid) {
-        localStorage.setItem(AUTH_KEY, "true");
+export function getToken() {
+    try {
+        return localStorage.getItem(TOKEN_KEY);
+    } catch {
+        return null;
     }
-
-    return isValid;
 }
 
-// Выход: снимаем признак входа
-export function signOut() {
-    localStorage.removeItem(AUTH_KEY);
+export function getStoredUser() {
+    try {
+        const raw = localStorage.getItem(USER_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+// Сохраняем токен и данные пользователя после входа или регистрации
+export function saveSession(user) {
+    if (!user?.token) return;
+
+    try {
+        localStorage.setItem(TOKEN_KEY, user.token);
+        localStorage.setItem(
+            USER_KEY,
+            JSON.stringify({
+                id: user.id ?? user._id,
+                login: user.login,
+                name: user.name,
+            }),
+        );
+    } catch {
+        // localStorage может быть недоступен — сессия проживёт до перезагрузки
+    }
+}
+
+export function clearSession() {
+    try {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+    } catch {
+        // хранилища нет — чистить нечего
+    }
+}
+
+export function isAuthorized() {
+    return Boolean(getToken());
 }

@@ -54,6 +54,11 @@ export const SChip = styled.button`
     &:hover {
         background-color: ${({ $active }) => ($active ? "#f1ebfd" : "#ececf0")};
     }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
 `;
 
 // Иконка категории: инлайновый SVG, цвет наследуется от чипа (currentColor)
@@ -68,4 +73,14 @@ export const SChipIcon = styled.span`
         width: 100%;
         height: 100%;
     }
+`;
+
+// Ошибка формы: подсказка над кнопкой
+export const SError = styled.p`
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 15px;
+    text-align: center;
+    color: #f25050;
 `;

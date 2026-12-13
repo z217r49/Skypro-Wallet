@@ -15,7 +15,7 @@ export const SWrapper = styled.div`
 // Если сверху есть шапка (64px), её высоту вычитаем — иначе появляется прокрутка.
 export const SCentered = styled.div`
     display: flex;
-    /* align-items: center; */
+    align-items: center;
     justify-content: center;
     width: 100%;
     min-height: ${({ $withHeader }) => ($withHeader ? "calc(100vh - 64px)" : "100vh")};
@@ -23,10 +23,10 @@ export const SCentered = styled.div`
     box-sizing: border-box;
 
     @media screen and (max-width: 375px) {
-        /* padding: 0px; */
         padding-top: 127px;
         padding-left: 0px;
         padding-right: 0px;
+        padding-bottom: 0px;
     }
 `;
 
@@ -65,7 +65,7 @@ export const SFooter = styled.div`
     font-size: 12px;
     font-weight: 400;
     line-height: 15px;
-    color: #999999;
+    color: #999999;  
 
     p {
         margin: 0;

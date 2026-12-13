@@ -1,7 +1,16 @@
-// Главная страница «Мои расходы»
+// Главная страница «Мои расходы»: данные приходят из API.
+import { useEffect, useState } from "react";
+
 import Header from "../components/Header/Header";
 import ExpensesTable from "../components/ExpensesTable/ExpensesTable";
 import NewExpenseForm from "../components/NewExpenseForm/NewExpenseForm";
+import {
+    addTransaction,
+    deleteTransaction,
+    getTransactions,
+    sortByDateDesc,
+} from "../api/transactions";
+import { useAuth } from "../hooks/useAuth";
 import {
     SPage,
     SMain,
@@ -11,28 +20,71 @@ import {
     SCardTitle,
 } from "./ExpensesPage.styled";
 
-// Данные для вёрстки — позже придут из API
-const MOCK_EXPENSES = [
-    { id: 1, description: "Патерочка", category: "Еда", date: "03.07.2024", amount: "3 500 ₽" },
-    { id: 2, description: "Яндекс Такси", category: "Транспорт", date: "03.07.2024", amount: "730 ₽" },
-    { id: 3, description: "Аптека Вита", category: "Другое", date: "03.07.2024", amount: "1 200 ₽" },
-    { id: 4, description: "Бургер Кинг", category: "Еда", date: "03.07.2024", amount: "950 ₽" },
-    { id: 5, description: "Деливери", category: "Еда", date: "02.07.2024", amount: "1 320 ₽" },
-    { id: 6, description: "Кофейня №1", category: "Еда", date: "02.07.2024", amount: "400 ₽" },
-    { id: 7, description: "Бильярд", category: "Развлечения", date: "29.06.2024", amount: "600 ₽" },
-    { id: 8, description: "Перекресток", category: "Еда", date: "29.06.2024", amount: "2 360 ₽" },
-    { id: 9, description: "Лукойл", category: "Транспорт", date: "29.06.2024", amount: "1 000 ₽" },
-    { id: 10, description: "Летуаль", category: "Другое", date: "29.06.2024", amount: "4 300 ₽" },
-    { id: 11, description: "Яндекс Такси", category: "Транспорт", date: "28.06.2024", amount: "320 ₽" },
-    { id: 12, description: "Перекресток", category: "Еда", date: "28.06.2024", amount: "1 360 ₽" },
-    { id: 13, description: "Деливери", category: "Еда", date: "28.06.2024", amount: "2 320 ₽" },
-    { id: 14, description: "Вкусвилл", category: "Еда", date: "27.06.2024", amount: "1 220 ₽" },
-    { id: 15, description: "Кофейня №1", category: "Еда", date: "27.06.2024", amount: "920 ₽" },
-    { id: 16, description: "Вкусвилл", category: "Еда", date: "26.06.2024", amount: "840 ₽" },
-    { id: 17, description: "Кофейня №1", category: "Еда", date: "26.06.2024", amount: "920 ₽" },
-];
-
 export default function ExpensesPage() {
+    const { token } = useAuth();
+
+    const [expenses, setExpenses] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [notice, setNotice] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
+    const [deletingId, setDeletingId] = useState(null);
+
+    // Загружаем расходы при входе и по кнопке «Повторить»
+    useEffect(() => {
+        let active = true;
+        const controller = new AbortController();
+
+        getTransactions({ token, sortBy: "date", signal: controller.signal })
+            .then((list) => {
+                if (active) setExpenses(sortByDateDesc(list));
+            })
+            .catch((requestError) => {
+                if (active && requestError.name !== "AbortError") {
+                    setError(requestError.message);
+                }
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
+    }, [token, reloadKey]);
+
+    // POST /transactions возвращает обновлённый список — сразу показываем его
+    async function handleAdd(transaction) {
+        const updated = await addTransaction({ token, transaction });
+        setExpenses(sortByDateDesc(updated));
+        setError("");
+        setLoading(false);
+        setNotice("");
+    }
+
+    async function handleDelete(id) {
+        setDeletingId(id);
+        setNotice("");
+
+        try {
+            const updated = await deleteTransaction({ token, id });
+            setExpenses(sortByDateDesc(updated));
+            setError("");
+            setLoading(false);
+        } catch (requestError) {
+            setNotice(requestError.message);
+        } finally {
+            setDeletingId(null);
+        }
+    }
+
+    function handleRetry() {
+        setLoading(true);
+        setError("");
+        setReloadKey((value) => value + 1);
+    }
+
     return (
         <SPage>
             <Header />
@@ -43,12 +95,20 @@ export default function ExpensesPage() {
                     <SColumns>
                         <SCard>
                             <SCardTitle>Таблица расходов</SCardTitle>
-                            <ExpensesTable items={MOCK_EXPENSES} />
+                            <ExpensesTable
+                                items={expenses}
+                                loading={loading}
+                                error={error}
+                                notice={notice}
+                                onRetry={handleRetry}
+                                onDelete={handleDelete}
+                                deletingId={deletingId}
+                            />
                         </SCard>
 
                         <SCard>
                             <SCardTitle>Новый расход</SCardTitle>
-                            <NewExpenseForm />
+                            <NewExpenseForm onAdd={handleAdd} />
                         </SCard>
                     </SColumns>
                 </div>

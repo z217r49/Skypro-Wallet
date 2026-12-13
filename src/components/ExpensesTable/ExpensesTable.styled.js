@@ -57,6 +57,11 @@ export const SDelete = styled.button`
     &:hover {
         color: #f25050;
     }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: wait;
+    }
 `;
 
 // Иконка корзины 
@@ -72,4 +77,36 @@ export const SEmpty = styled.p`
     font-size: 12px;
     color: #999999;
     text-align: center;
+`;
+
+// Состояние загрузки или ошибки вместо строк
+export const SState = styled.div`
+    padding: 24px 0;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    color: ${({ $error }) => ($error ? "#f25050" : "#999999")};
+`;
+
+// Кнопка повтора запроса
+export const SRetry = styled.button`
+    display: block;
+    margin: 8px auto 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: #7334ea;
+    text-decoration: underline;
+    cursor: pointer;
+`;
+
+// Сообщение о неудачном действии (например, при удалении)
+export const SNotice = styled.p`
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 15px;
+    text-align: center;
+    color: #f25050;
 `;

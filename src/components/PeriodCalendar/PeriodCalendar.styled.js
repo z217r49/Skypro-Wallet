@@ -32,12 +32,48 @@ export const SMonth = styled.div`
     gap: 12px;
 `;
 
+// Заголовок месяца: название и переключение месяцев
+export const SMonthHead = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+`;
+
 // Название месяца
 export const SMonthTitle = styled.p`
     margin: 0;
     font-size: 16px;
     font-weight: 600;
     color: #000000;
+`;
+
+// Пара стрелок для переключения месяцев
+export const SNavButtons = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 4px;
+`;
+
+// Стрелка переключения месяца
+export const SNavButton = styled.button`
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1;
+    color: #999999;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    &:hover {
+        color: #7334ea;
+        background-color: #f1ebfd;
+    }
 `;
 
 // Сетка дней месяца
@@ -48,16 +84,30 @@ export const SDays = styled.div`
 `;
 
 // День месяца; выбранный — фиолетовый круг
-export const SDay = styled.span`
+export const SDay = styled.button`
     display: flex;
     align-items: center;
     justify-content: center;
     width: 40px;
     height: 40px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
+    font-family: inherit;
     font-size: 12px;
     color: #000000;
     background-color: #F4F5F6;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+        background-color: #f1ebfd;
+        color: #7334ea;
+    }
+
+    &:disabled {
+        cursor: default;
+    }
 
     ${({ $selected }) =>
         $selected &&
