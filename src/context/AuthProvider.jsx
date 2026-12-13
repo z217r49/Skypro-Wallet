@@ -18,7 +18,7 @@ export default function AuthProvider({ children }) {
         setUser(nextUser);
     }, []);
 
-    // Вход: API вернул пользователя с токеном
+    // Вход
     const login = useCallback(
         async (credentials) => {
             const nextUser = await loginRequest(credentials);
@@ -28,7 +28,7 @@ export default function AuthProvider({ children }) {
         [applySession],
     );
 
-    // Регистрация: сервер сразу возвращает токен, поэтому входим без повторного запроса
+    // Регистрация
     const register = useCallback(
         async (data) => {
             const nextUser = await registerRequest(data);
