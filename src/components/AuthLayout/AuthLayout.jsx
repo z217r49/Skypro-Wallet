@@ -1,10 +1,10 @@
 // Общий каркас экранов авторизации
 import { SWrapper, SCentered, SCard, STitle, SFooter } from "./AuthLayout.styled";
 
-export default function AuthLayout({ title, children, footer }) {
+export default function AuthLayout({ title, children, footer, withHeader = false }) {
     return (
         <SWrapper>
-            <SCentered>
+            <SCentered $withHeader={withHeader}>
                 <SCard>
                     <STitle>{title}</STitle>
                     {children}

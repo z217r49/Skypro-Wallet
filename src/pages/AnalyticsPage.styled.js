@@ -118,3 +118,29 @@ export const SPeriod = styled.p`
     line-height: 15px;
     color: #999999;
 `;
+
+// Состояние загрузки или ошибки вместо диаграммы
+export const SState = styled.div`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 120px;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    color: ${({ $error }) => ($error ? "#f25050" : "#999999")};
+`;
+
+// Кнопка повтора запроса
+export const SRetry = styled.button`
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: #7334ea;
+    text-decoration: underline;
+    cursor: pointer;
+`;

@@ -1,12 +1,15 @@
-// Корневой компонент: глобальные стили + маршруты приложения
+// Корневой компонент: глобальные стили, провайдер авторизации и маршруты
 import { GlobalStyle } from "./globalStyles";
+import AuthProvider from "./context/AuthProvider";
 import AppRoutes from "./routes/AppRoutes";
 
 function App() {
     return (
         <>
             <GlobalStyle />
-            <AppRoutes />
+            <AuthProvider>
+                <AppRoutes />
+            </AuthProvider>
         </>
     );
 }

@@ -1,8 +1,27 @@
-// Таблица расходов
+// Таблица расходов: загрузка, ошибка, пустой список, удаление строки.
 import basketIcon from "../../assets/basket-icon.svg";
-import { SHead, SRow, SDelete, SDeleteIcon, SEmpty } from "./ExpensesTable.styled";
+import { formatDate, formatSum } from "../../utils/formatters";
+import { getCategoryName } from "../../utils/categories";
+import {
+    SHead,
+    SRow,
+    SDelete,
+    SDeleteIcon,
+    SEmpty,
+    SState,
+    SRetry,
+    SNotice,
+} from "./ExpensesTable.styled";
 
-export default function ExpensesTable({ items }) {
+export default function ExpensesTable({
+    items = [],
+    loading = false,
+    error = "",
+    notice = "",
+    onRetry,
+    onDelete,
+    deletingId = null,
+}) {
     return (
         <div>
             <SHead>
@@ -13,19 +32,43 @@ export default function ExpensesTable({ items }) {
                 <span />
             </SHead>
 
-            {items.map((item) => (
-                <SRow key={item.id}>
-                    <span>{item.description}</span>
-                    <span>{item.category}</span>
-                    <span>{item.date}</span>
-                    <span>{item.amount}</span>
-                    <SDelete type="button" aria-label="Удалить расход">
-                        <SDeleteIcon src={basketIcon} alt="" />
-                    </SDelete>
-                </SRow>
-            ))}
+            {notice && <SNotice>{notice}</SNotice>}
 
-            {items.length === 0 && <SEmpty>Расходов пока нет</SEmpty>}
+            {loading && <SState>Загрузка расходов…</SState>}
+
+            {!loading && error && (
+                <SState $error>
+                    {error}
+                    {onRetry && (
+                        <SRetry type="button" onClick={onRetry}>
+                            Повторить
+                        </SRetry>
+                    )}
+                </SState>
+            )}
+
+            {!loading &&
+                !error &&
+                items.map((item) => (
+                    <SRow key={item._id}>
+                        <span>{item.description}</span>
+                        <span>{getCategoryName(item.category)}</span>
+                        <span>{formatDate(item.date)}</span>
+                        <span>{formatSum(item.sum)}</span>
+                        <SDelete
+                            type="button"
+                            aria-label="Удалить расход"
+                            disabled={deletingId === item._id}
+                            onClick={() => onDelete?.(item._id)}
+                        >
+                            <SDeleteIcon src={basketIcon} alt="" />
+                        </SDelete>
+                    </SRow>
+                ))}
+
+            {!loading && !error && items.length === 0 && (
+                <SEmpty>Расходов пока нет</SEmpty>
+            )}
         </div>
     );
 }
