@@ -28,7 +28,7 @@ export const SInput = styled.input`
   height: 39px;
   padding: 0 12px;
   box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 0.5px solid ${borderColor};
   background-color: ${backgroundColor};
   outline: none;
