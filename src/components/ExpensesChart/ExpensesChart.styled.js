@@ -1,8 +1,7 @@
 // Стили столбчатой диаграммы
 import styled from "styled-components";
 
-// Диаграмма: столбцы прижаты к низу, распределены по карточке, зазор не меньше 32px,
-// снизу 44px до края карточки
+// Диаграмма:
 export const SChart = styled.div`
     display: flex;
     align-items: flex-end;
@@ -15,6 +14,10 @@ export const SChart = styled.div`
 
     @media screen and (max-width: 600px) {
         gap: 8px;
+    }
+
+    @media screen and (max-width: 375px) {
+        gap: 6px;
     }
 `;
 
@@ -30,6 +33,10 @@ export const SChartItem = styled.div`
         flex: 1;
         width: auto;
     }
+
+    @media screen and (max-width: 375px) {
+        min-width: 0;
+    }
 `;
 
 // Сумма над столбцом
@@ -43,13 +50,24 @@ export const SChartValue = styled.span`
     @media screen and (max-width: 600px) {
         font-size: 9px;
     }
+
+    @media screen and (max-width: 375px) {
+        font-size: 10px;
+        line-height: 12px;
+    }
 `;
 
-// Полоса столбца: ширина 94px, скругление 12px со всех сторон
+// Полоса столбца: высота задаётся долей от максимальной высоты,
+// на мобильных максимальная высота — 332px по макету
 export const SChartBar = styled.div`
     width: 100%;
-    height: 328px;
+    height: calc(var(--bar-ratio) * 328px);
     border-radius: 12px;
+
+    @media screen and (max-width: 375px) {
+        height: calc(var(--bar-ratio) * 332px);
+        border-radius: 6px;
+    }
 `;
 
 // Подпись категории
@@ -62,5 +80,21 @@ export const SChartLabel = styled.span`
 
     @media screen and (max-width: 600px) {
         font-size: 9px;
+    }
+
+    @media screen and (max-width: 375px) {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        font-family: "Montserrat", Arial, Helvetica, sans-serif;
+        font-style: normal;
+        font-size: 10px;
+        font-weight: 400;
+        line-height: 12px;
+        letter-spacing: 0;
+        color: rgba(0, 0, 0, 1);
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 `;

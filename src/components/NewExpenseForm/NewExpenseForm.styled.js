@@ -8,6 +8,10 @@ export const SForm = styled.form`
     gap: 27px;
     width: 100%;
     padding-left: 2px;
+
+    @media screen and (max-width: 375px) {
+        padding-left: 0;
+    }
 `;
 
 // Группа «подпись + поле»
@@ -25,6 +29,16 @@ export const SLabel = styled.label`
     color: #000000;
 `;
 
+// Красная звёздочка ошибки рядом с подписью (мобильная форма)
+export const SAsterisk = styled.span`
+    margin-left: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 15px;
+    vertical-align: top;
+    color: rgba(242, 80, 80, 1);
+`;
+
 // Категории: чипы по ширине текста, прижаты друг к другу и идут по два в ряд (как в макете).
 // max-width — ширина блока категорий по макету: при ней в строку встают ровно два чипа.
 export const SChips = styled.div`
@@ -32,6 +46,10 @@ export const SChips = styled.div`
     flex-wrap: wrap;
     gap: 6px;
     max-width: 313px;
+
+    @media screen and (max-width: 375px) {
+        max-width: 100%;
+    }
 `;
 
 // Чип категории: иконка + название; активный — фиолетовый
@@ -83,4 +101,24 @@ export const SError = styled.p`
     line-height: 15px;
     text-align: center;
     color: #f25050;
+`;
+
+// Панель с кнопкой отправки: на мобильных закреплена внизу экрана
+export const SSubmitBar = styled.div`
+    padding-bottom: 28px;
+
+    @media screen and (max-width: 375px) {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        height: 87px;
+        padding: 24px 16px;
+        background-color: #ffffff;
+        box-shadow: 0 -20px 67px -12px rgba(0, 0, 0, 0.13);
+        box-sizing: border-box;
+    }
 `;

@@ -9,9 +9,14 @@ export const SLogoLink = styled(Link)`
     flex-shrink: 0;
 `;
 
-// Картинка логотипа
+// Картинка логотипа; на мобильных меньше — 109×14
 export const SLogoImg = styled.img`
     display: block;
     width: 143px;
     height: 19px;
+
+    @media screen and (max-width: 375px) {
+        width: 144px;
+        height: 19px;
+    }
 `;

@@ -12,8 +12,7 @@ export const SWrapper = styled.div`
 `;
 
 // Центрирование карточки по вертикали и горизонтали.
-// Если сверху есть шапка (64px), её высоту вычитаем — иначе появляется прокрутка.
-export const SCentered = styled.div`
+    export const SCentered = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
@@ -23,10 +22,10 @@ export const SCentered = styled.div`
     box-sizing: border-box;
 
     @media screen and (max-width: 375px) {
-        padding-top: 127px;
-        padding-left: 0px;
-        padding-right: 0px;
-        padding-bottom: 0px;
+        min-height: 100vh;
+        padding: 0;
+        margin-top: ${({ $withHeader }) => ($withHeader ? "-52px" : "0")};
+        padding-bottom: ${({ $withHeader }) => ($withHeader ? "25px" : "0")};
     }
 `;
 

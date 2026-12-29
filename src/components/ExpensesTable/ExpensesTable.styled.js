@@ -13,21 +13,54 @@ const gridColumns = css`
         grid-template-columns: 1.2fr 1fr 0.9fr 24px;
         gap: 8px;
         font-size: 10px;
+    }
 
-        /* На мобильных скрываем колонку «Дата» */
-        > *:nth-child(3) {
+    @media screen and (max-width: 375px) {
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 16px;
+        font-size: 12px;
+        line-height: 15px;        
+
+        > * {
+            white-space: nowrap;
+        }
+
+        > *:nth-child(5) {
             display: none;
         }
+
+        /* Первые две колонки — текст прижимается влево */
+        > *:nth-child(1),
+        > *:nth-child(2) {
+        justify-self: start;
+        white-space: normal;
     }
+
+        /* Последние две колонки — текст прижимается вправо */
+       > *:nth-child(3),
+        > *:nth-child(4) {
+        justify-self: end;
+        white-space: normal;
+    }
+}
 `;
 
-// Шапка таблицы 
+// Шапка таблицы
 export const SHead = styled.div`
     ${gridColumns}
     padding-bottom: 15px;
     font-size: 12px;
     line-height: 15px;
     color: #999999;
+
+    @media screen and (max-width: 375px) {
+        font-size: 10px;
+        line-height: 12px;
+        justify-items: center;
+        padding: 0 18px 5px;
+        margin-bottom: 9px;
+        border-bottom: 0.5px solid rgba(153, 153, 153, 1);
+    }
 `;
 
 // Строка расхода
@@ -37,9 +70,20 @@ export const SRow = styled.div`
     font-size: 12px;
     line-height: 15px;
     color: #000000;
+
+    @media screen and (max-width: 375px) {
+        font-size: 10px;
+        line-height: 12px;
+        padding: 5px 16px;
+        margin-bottom: 6px;
+        cursor: pointer;
+        background-color: ${({ $selected }) => ($selected ? "#f1ebfd" : "transparent")};
+        color: ${({ $selected }) => ($selected ? "#7334ea" : "#000000")};
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
 `;
 
-// Кнопка удаления строки
+// Кнопка удаления строки (десктоп)
 export const SDelete = styled.button`
     display: inline-flex;
     align-items: center;
@@ -64,7 +108,7 @@ export const SDelete = styled.button`
     }
 `;
 
-// Иконка корзины 
+// Иконка корзины
 export const SDeleteIcon = styled.img`
     display: block;
     width: 12px;
@@ -77,6 +121,10 @@ export const SEmpty = styled.p`
     font-size: 12px;
     color: #999999;
     text-align: center;
+
+    @media screen and (max-width: 375px) {
+        padding: 24px 16px;
+    }
 `;
 
 // Состояние загрузки или ошибки вместо строк
@@ -86,6 +134,10 @@ export const SState = styled.div`
     line-height: 18px;
     text-align: center;
     color: ${({ $error }) => ($error ? "#f25050" : "#999999")};
+
+    @media screen and (max-width: 375px) {
+        padding: 24px 16px;
+    }
 `;
 
 // Кнопка повтора запроса
@@ -109,4 +161,9 @@ export const SNotice = styled.p`
     line-height: 15px;
     text-align: center;
     color: #f25050;
+
+    @media screen and (max-width: 375px) {
+        margin: 0 0 8px;
+        padding: 0 16px;
+    }
 `;
