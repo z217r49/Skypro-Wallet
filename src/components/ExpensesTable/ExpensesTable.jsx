@@ -21,6 +21,8 @@ export default function ExpensesTable({
     onRetry,
     onDelete,
     deletingId = null,
+    selectedId = null,
+    onRowClick,
 }) {
     return (
         <div>
@@ -50,7 +52,11 @@ export default function ExpensesTable({
             {!loading &&
                 !error &&
                 items.map((item) => (
-                    <SRow key={item._id}>
+                    <SRow
+                        key={item._id}
+                        $selected={selectedId === item._id}
+                        onClick={() => onRowClick?.(item._id)}
+                    >
                         <span>{item.description}</span>
                         <span>{getCategoryName(item.category)}</span>
                         <span>{formatDate(item.date)}</span>
@@ -59,7 +65,10 @@ export default function ExpensesTable({
                             type="button"
                             aria-label="Удалить расход"
                             disabled={deletingId === item._id}
-                            onClick={() => onDelete?.(item._id)}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onDelete?.(item._id);
+                            }}
                         >
                             <SDeleteIcon src={basketIcon} alt="" />
                         </SDelete>

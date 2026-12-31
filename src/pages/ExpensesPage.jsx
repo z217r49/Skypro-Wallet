@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Header from "../components/Header/Header";
 import ExpensesTable from "../components/ExpensesTable/ExpensesTable";
 import NewExpenseForm from "../components/NewExpenseForm/NewExpenseForm";
+import Button from "../components/Button/Button";
+import addIcon from "../assets/add-consumption.svg";
 import {
     addTransaction,
     deleteTransaction,
@@ -14,10 +16,17 @@ import { useAuth } from "../hooks/useAuth";
 import {
     SPage,
     SMain,
+    SContainer,
+    SHeadRow,
     STitle,
+    SNewExpenseLink,
+    SNewExpenseIcon,
     SColumns,
     SCard,
+    SFormCard,
     SCardTitle,
+    SDeleteBar,
+    SDeleteButtonText,
 } from "./ExpensesPage.styled";
 
 export default function ExpensesPage() {
@@ -29,6 +38,7 @@ export default function ExpensesPage() {
     const [notice, setNotice] = useState("");
     const [reloadKey, setReloadKey] = useState(0);
     const [deletingId, setDeletingId] = useState(null);
+    const [selectedId, setSelectedId] = useState(null);
 
     // Загружаем расходы при входе и по кнопке «Повторить»
     useEffect(() => {
@@ -72,6 +82,7 @@ export default function ExpensesPage() {
             setExpenses(sortByDateDesc(updated));
             setError("");
             setLoading(false);
+            setSelectedId((current) => (current === id ? null : current));
         } catch (requestError) {
             setNotice(requestError.message);
         } finally {
@@ -82,7 +93,15 @@ export default function ExpensesPage() {
     function handleRetry() {
         setLoading(true);
         setError("");
+        setSelectedId(null);
         setReloadKey((value) => value + 1);
+    }
+
+    // На мобильных клик по строке выбирает расход для удаления
+    function handleRowClick(id) {
+        if (!window.matchMedia("(max-width: 375px)").matches) return;
+
+        setSelectedId((current) => (current === id ? null : id));
     }
 
     return (
@@ -90,8 +109,16 @@ export default function ExpensesPage() {
             <Header />
 
             <SMain>
-                <div className="container">
-                    <STitle>Мои расходы</STitle>
+                <SContainer>
+                    <SHeadRow>
+                        <STitle>Мои расходы</STitle>
+
+                        <SNewExpenseLink to="/expenses/new">
+                            <SNewExpenseIcon src={addIcon} alt="" />
+                            Новый расход
+                        </SNewExpenseLink>
+                    </SHeadRow>
+
                     <SColumns>
                         <SCard>
                             <SCardTitle>Таблица расходов</SCardTitle>
@@ -103,16 +130,30 @@ export default function ExpensesPage() {
                                 onRetry={handleRetry}
                                 onDelete={handleDelete}
                                 deletingId={deletingId}
+                                selectedId={selectedId}
+                                onRowClick={handleRowClick}
                             />
                         </SCard>
 
-                        <SCard>
+                        <SFormCard>
                             <SCardTitle>Новый расход</SCardTitle>
                             <NewExpenseForm onAdd={handleAdd} />
-                        </SCard>
+                        </SFormCard>
                     </SColumns>
-                </div>
+                </SContainer>
             </SMain>
+
+            {selectedId && (
+                <SDeleteBar>
+                    <Button
+                        type="button"
+                        disabled={deletingId === selectedId}
+                        onClick={() => handleDelete(selectedId)}
+                    >
+                        <SDeleteButtonText>Удалить расход</SDeleteButtonText>
+                    </Button>
+                </SDeleteBar>
+            )}
         </SPage>
     );
 }

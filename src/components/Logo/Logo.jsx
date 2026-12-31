@@ -1,5 +1,4 @@
 // Логотип Skypro.Wallet: SVG из assets, ведёт на «Мои расходы»
-import { Link } from "react-router-dom";
 import logoUrl from "../../assets/logo.svg";
 import { SLogoLink, SLogoImg } from "./Logo.styled";
 

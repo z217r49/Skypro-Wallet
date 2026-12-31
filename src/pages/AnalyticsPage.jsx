@@ -1,9 +1,11 @@
 // Страница «Анализ расходов»: данные из API, период выбирается в календаре.
 import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import Header from "../components/Header/Header";
 import PeriodCalendar from "../components/PeriodCalendar/PeriodCalendar";
 import ExpensesChart from "../components/ExpensesChart/ExpensesChart";
+import Button from "../components/Button/Button";
 import { getTransactions, getTransactionsByPeriod } from "../api/transactions";
 import { useAuth } from "../hooks/useAuth";
 import { CATEGORIES } from "../utils/categories";
@@ -11,6 +13,7 @@ import { formatPeriod, formatSum, toApiDate } from "../utils/formatters";
 import {
     SPage,
     SMain,
+    SContainer,
     STitle,
     SColumns,
     SCard,
@@ -20,12 +23,18 @@ import {
     SPeriod,
     SState,
     SRetry,
+    SButtonBar,
 } from "./AnalyticsPage.styled";
 
 export default function AnalyticsPage() {
     const { token } = useAuth();
+    const location = useLocation();
+    const navigate = useNavigate();
 
-    const [range, setRange] = useState({ start: null, end: null });
+    // Период приходит со страницы выбора периода (или пустой — «всё время»)
+    const [range, setRange] = useState(
+        () => location.state?.period ?? { start: null, end: null },
+    );
     const [expenses, setExpenses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -97,12 +106,17 @@ export default function AnalyticsPage() {
         setReloadKey((value) => value + 1);
     }
 
+    // На мобильном период выбирается на отдельном экране
+    function handleOpenPeriod() {
+        navigate("/analytics/period", { state: { period: range } });
+    }
+
     return (
         <SPage>
             <Header />
 
             <SMain>
-                <div className="container">
+                <SContainer>
                     <STitle>Анализ расходов</STitle>
 
                     <SColumns>
@@ -136,8 +150,14 @@ export default function AnalyticsPage() {
                             )}
                         </SCardDiagram>
                     </SColumns>
-                </div>
+                </SContainer>
             </SMain>
+
+            <SButtonBar>
+                <Button type="button" onClick={handleOpenPeriod}>
+                    Выбрать другой период
+                </Button>
+            </SButtonBar>
         </SPage>
     );
 }

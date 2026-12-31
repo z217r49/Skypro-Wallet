@@ -7,15 +7,15 @@ import {
     SChartLabel,
 } from "./ExpensesChart.styled";
 
-// Высота самого высокого столбца по макету
+// Высота самого высокого столбца по макету (десктоп)
 const MAX_BAR_HEIGHT = 328;
 
 export default function ExpensesChart({ data }) {
     const maxValue = Math.max(...data.map((item) => item.value), 1);
 
-    // Высота столбца пропорциональна сумме, минимум 4px
-    function barHeight(value) {
-        return `${Math.max((value / maxValue) * MAX_BAR_HEIGHT, 4)}px`;
+    // Доля высоты столбца от максимального; минимум 4px
+    function barRatio(value) {
+        return Math.max(value / maxValue, 4 / MAX_BAR_HEIGHT);
     }
 
     // Сумма в формате «21 990 ₽»
@@ -30,11 +30,11 @@ export default function ExpensesChart({ data }) {
                     <SChartValue>{formatValue(item.value)}</SChartValue>
                     <SChartBar
                         style={{
-                            height: barHeight(item.value),
+                            "--bar-ratio": barRatio(item.value),
                             backgroundColor: item.color,
                         }}
                     />
-                    <SChartLabel>{item.label}</SChartLabel>
+                    <SChartLabel title={item.label}>{item.label}</SChartLabel>
                 </SChartItem>
             ))}
         </SChart>

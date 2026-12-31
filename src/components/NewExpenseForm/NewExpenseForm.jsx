@@ -9,10 +9,12 @@ import {
     SForm,
     SField,
     SLabel,
+    SAsterisk,
     SChips,
     SChip,
     SChipIcon,
     SError,
+    SSubmitBar,
 } from "./NewExpenseForm.styled";
 
 // SVG подключаем как текст (?raw) — вставляем инлайново, чтобы цвет наследовался от чипа
@@ -50,10 +52,12 @@ function getStatus(name, value) {
     return "idle";
 }
 
-export default function NewExpenseForm({ onAdd }) {
+export default function NewExpenseForm({ onAdd, mobile = false }) {
     const [form, setForm] = useState({ description: "", date: "", amount: "" });
     const [category, setCategory] = useState("");
     const [status, setStatus] = useState(INITIAL_STATUS);
+    const [categoryInvalid, setCategoryInvalid] = useState(false);
+    const [invalid, setInvalid] = useState(false);
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -63,12 +67,15 @@ export default function NewExpenseForm({ onAdd }) {
 
         setForm((prev) => ({ ...prev, [name]: value }));
         setStatus((prev) => ({ ...prev, [name]: getStatus(name, value) }));
+        setInvalid(false);
         setError("");
     }
 
     // Выбор категории
     function handleCategorySelect(api) {
         setCategory(api);
+        setCategoryInvalid(false);
+        setInvalid(false);
         setError("");
     }
 
@@ -85,28 +92,36 @@ export default function NewExpenseForm({ onAdd }) {
 
         setStatus(nextStatus);
 
-        if (!category) {
-            setError("Выберите категорию расхода.");
-            return;
-        }
+        const hasErrors =
+            !category ||
+            nextStatus.description === "invalid" ||
+            nextStatus.date === "invalid" ||
+            nextStatus.amount === "invalid";
 
-        if (nextStatus.description === "invalid") {
-            setError("Описание должно быть длиной не меньше 4 символов.");
-            return;
-        }
-
-        if (nextStatus.date === "invalid") {
-            setError("Укажите дату в формате ДД.ММ.ГГГГ.");
-            return;
-        }
-
-        if (nextStatus.amount === "invalid") {
-            setError("Сумма должна быть больше нуля.");
+        if (hasErrors) {
+            if (mobile) {
+                // На мобильном ошибки показываем звёздочками у полей и серой кнопкой
+                setInvalid(true);
+                setCategoryInvalid(!category);
+                setError("");
+            } else {
+                if (!category) {
+                    setError("Выберите категорию расхода.");
+                } else if (nextStatus.description === "invalid") {
+                    setError("Описание должно быть длиной не меньше 4 символов.");
+                } else if (nextStatus.date === "invalid") {
+                    setError("Укажите дату в формате ДД.ММ.ГГГГ.");
+                } else {
+                    setError("Сумма должна быть больше нуля.");
+                }
+            }
             return;
         }
 
         const date = parseDateInput(form.date);
         setSubmitting(true);
+        setInvalid(false);
+        setCategoryInvalid(false);
         setError("");
 
         try {
@@ -135,7 +150,12 @@ export default function NewExpenseForm({ onAdd }) {
     return (
         <SForm onSubmit={handleSubmit} noValidate>
             <SField>
-                <SLabel htmlFor="expense-description">Описание</SLabel>
+                <SLabel htmlFor="expense-description">
+                    Описание
+                    {mobile && status.description === "invalid" && (
+                        <SAsterisk aria-hidden="true">*</SAsterisk>
+                    )}
+                </SLabel>
                 <Input
                     style={{ borderRadius: "6px" }}
                     id="expense-description"
@@ -143,6 +163,7 @@ export default function NewExpenseForm({ onAdd }) {
                     type="text"
                     placeholder="Введите описание"
                     status={status.description}
+                    showAsterisk={!mobile}
                     value={form.description}
                     onChange={handleChange}
                     disabled={submitting}
@@ -150,7 +171,12 @@ export default function NewExpenseForm({ onAdd }) {
             </SField>
 
             <SField>
-                <SLabel as="span">Категория</SLabel>
+                <SLabel as="span">
+                    Категория
+                    {mobile && categoryInvalid && (
+                        <SAsterisk aria-hidden="true">*</SAsterisk>
+                    )}
+                </SLabel>
                 <SChips>
                     {CATEGORIES.map((item) => (
                         <SChip
@@ -173,7 +199,12 @@ export default function NewExpenseForm({ onAdd }) {
             </SField>
 
             <SField>
-                <SLabel htmlFor="expense-date">Дата</SLabel>
+                <SLabel htmlFor="expense-date">
+                    Дата
+                    {mobile && status.date === "invalid" && (
+                        <SAsterisk aria-hidden="true">*</SAsterisk>
+                    )}
+                </SLabel>
                 <Input
                     style={{ borderRadius: "6px" }}
                     id="expense-date"
@@ -182,6 +213,7 @@ export default function NewExpenseForm({ onAdd }) {
                     inputMode="numeric"
                     placeholder="Введите дату"
                     status={status.date}
+                    showAsterisk={!mobile}
                     value={form.date}
                     onChange={handleChange}
                     disabled={submitting}
@@ -189,7 +221,12 @@ export default function NewExpenseForm({ onAdd }) {
             </SField>
 
             <SField>
-                <SLabel htmlFor="expense-amount">Сумма</SLabel>
+                <SLabel htmlFor="expense-amount">
+                    Сумма
+                    {mobile && status.amount === "invalid" && (
+                        <SAsterisk aria-hidden="true">*</SAsterisk>
+                    )}
+                </SLabel>
                 <Input
                     style={{ borderRadius: "6px" }}
                     id="expense-amount"
@@ -199,6 +236,7 @@ export default function NewExpenseForm({ onAdd }) {
                     step="0.01"
                     placeholder="Введите сумму"
                     status={status.amount}
+                    showAsterisk={!mobile}
                     value={form.amount}
                     onChange={handleChange}
                     disabled={submitting}
@@ -207,13 +245,11 @@ export default function NewExpenseForm({ onAdd }) {
 
             {error && <SError>{error}</SError>}
 
-            <Button
-                style={{ marginBottom: "28px" }}
-                type="submit"
-                disabled={submitting}
-            >
-                {submitting ? "Добавляем…" : "Добавить новый расход"}
-            </Button>
+            <SSubmitBar>
+                <Button type="submit" disabled={submitting || (mobile && invalid)}>
+                    {submitting ? "Добавляем…" : "Добавить новый расход"}
+                </Button>
+            </SSubmitBar>
         </SForm>
     );
 }

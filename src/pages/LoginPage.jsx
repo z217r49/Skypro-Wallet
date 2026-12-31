@@ -5,8 +5,8 @@ import Header from "../components/Header/Header";
 export default function LoginPage() {
     return (
         <>
-        <Header />
-        <Login />
+            <Header minimal />
+            <Login />
         </>
-    );    
+    );
 }

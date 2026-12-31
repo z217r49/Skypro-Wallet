@@ -1,10 +1,14 @@
 // Стили страницы «Анализ расходов»
 import styled from "styled-components";
 
-// Фон страницы на всю высоту
+// Фон страницы: на мобильных белый
 export const SPage = styled.div`
     min-height: 100vh;
     background-color: #f4f5f6;
+
+    @media screen and (max-width: 375px) {
+        background-color: #ffffff;
+    }
 `;
 
 // Отступы контента под шапкой
@@ -13,6 +17,30 @@ export const SMain = styled.main`
 
     @media screen and (max-width: 600px) {
         padding: 24px 0 40px;
+    }
+
+    @media screen and (max-width: 375px) {
+        padding: 24px 0 111px;
+    }
+`;
+
+// Контейнер страницы: как .container, но на мобильных без боковых отступов
+export const SContainer = styled.div`
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 120px;
+
+    @media screen and (max-width: 1200px) {
+        padding: 0 32px;
+    }
+
+    @media screen and (max-width: 600px) {
+        padding: 0 16px;
+    }
+
+    @media screen and (max-width: 375px) {
+        padding: 0;
     }
 `;
 
@@ -28,6 +56,11 @@ export const STitle = styled.h1`
         font-size: 24px;
         line-height: 29px;
     }
+
+    @media screen and (max-width: 375px) {
+        margin-bottom: 24px;
+        padding: 0 16px;
+    }
 `;
 
 // Две колонки
@@ -41,14 +74,18 @@ export const SColumns = styled.div`
     @media screen and (max-width: 1024px) {
         grid-template-columns: 1fr;
     }
+
+    @media screen and (max-width: 375px) {
+        max-height: none;
+    }
 `;
 
-// Белая карточка календаря
+// Белая карточка календаря (на мобильных скрыта — календарь на отдельном экране)
 export const SCard = styled.section`
     display: flex;
     flex-direction: column;
     gap: 32px;
-    padding: 32px;
+    padding: 32px 32px 0px 32px;
     padding-left: 32px;
     padding-left: 32px;
     border-radius: 30px;
@@ -62,9 +99,13 @@ export const SCard = styled.section`
         padding: 20px;
         border-radius: 20px;
     }
+
+    @media screen and (max-width: 375px) {
+        display: none;
+    }
 `;
 
-// Белая карточка диаграммы
+// Белая карточка диаграммы; на мобильных — без карточки, просто блок на странице
 export const SCardDiagram = styled.section`
     display: flex;
     flex-direction: column;
@@ -81,9 +122,16 @@ export const SCardDiagram = styled.section`
         padding: 20px;
         border-radius: 20px;
     }
+
+    @media screen and (max-width: 375px) {
+        padding: 0 16px;
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
+    }
 `;
 
-// Заголовок карточки
+// Заголовок карточки периода (только десктопная версия)
 export const SCardTitle = styled.h2`
     margin: 0;
     font-size: 24px;
@@ -109,6 +157,11 @@ export const STotal = styled.p`
         font-size: 24px;
         line-height: 29px;
     }
+
+    @media screen and (max-width: 375px) {
+        font-size: 20px;
+        line-height: 29px;
+    }
 `;
 
 // Подпись с периодом
@@ -117,6 +170,12 @@ export const SPeriod = styled.p`
     font-size: 12px;
     line-height: 15px;
     color: #999999;
+
+    @media screen and (max-width: 375px) {
+        b {
+            font-weight: 400;
+        }
+    }
 `;
 
 // Состояние загрузки или ошибки вместо диаграммы
@@ -143,4 +202,26 @@ export const SRetry = styled.button`
     color: #7334ea;
     text-decoration: underline;
     cursor: pointer;
+`;
+
+// Нижняя панель с кнопкой «Выбрать другой период» (мобильная версия)
+export const SButtonBar = styled.div`
+    display: none;
+
+    @media screen and (max-width: 375px) {
+        position: fixed;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 375px;
+        height: 87px;
+        padding: 24px 16px;
+        background-color: #ffffff;
+        box-shadow: 0 -20px 67px -12px rgba(0, 0, 0, 0.13);
+        box-sizing: border-box;
+    }
 `;
